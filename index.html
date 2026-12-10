@@ -3,46 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تكة - فاتورة طلب</title>
+  <title>تكة - نظام الطلبات والفواتير</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
-      background: #f4f5f7;
-      color: #1f2937;
-      padding: 14px;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 12px;
     }
     .container {
-      max-width: 520px;
+      max-width: 560px;
       margin: 0 auto;
       background: #ffffff;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
     }
     .header {
       text-align: center;
-      border-bottom: 2px solid #e5e7eb;
+      border-bottom: 2px solid #e2e8f0;
       padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .header h1 { margin: 0 0 4px; font-size: 22px; color: #0f172a; }
+    .header .phone { font-size: 14px; font-weight: bold; color: #475569; }
+
+    /* التبويبات */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
       margin-bottom: 14px;
     }
-    .header h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
-      color: #111827;
-    }
-    .header .phone {
-      font-size: 14px;
-      color: #374151;
+    .tab-btn {
+      padding: 10px 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: bold;
+      cursor: pointer;
+      color: #334155;
     }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
     label {
       display: block;
       font-weight: bold;
       margin: 10px 0 5px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
-    textarea, input {
+    input, textarea {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
@@ -50,37 +68,62 @@
       font-size: 14px;
       background: #fff;
     }
-    textarea {
-      min-height: 115px;
-      resize: vertical;
-      line-height: 1.6;
-    }
-    .hint {
-      background: #fef9c3;
-      border-right: 4px solid #eab308;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      margin-top: 6px;
-      color: #3f3f46;
-    }
-    .btn-primary {
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: #15803d; }
+    textarea { min-height: 85px; resize: vertical; line-height: 1.5; }
 
+    /* أزرار المنتجات السريعة */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .prod-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .prod-chip:active { transform: scale(0.97); background: #e2e8f0; }
+    .prod-chip .p-name { font-weight: bold; font-size: 13.5px; color: #0f172a; }
+    .prod-chip .p-price { font-size: 12px; color: #16a34a; font-weight: bold; margin-top: 3px; }
+
+    /* السلة المختارة */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-plus { background: #16a34a; }
+    .btn-minus { background: #dc2626; }
+
+    /* الفاتورة */
     .invoice-box {
-      margin-top: 18px;
-      border: 1px solid #d1d5db;
+      margin-top: 16px;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 14px;
       background: #fafafa;
@@ -118,29 +161,24 @@
       display: flex;
       justify-content: space-between;
       padding: 10px 8px;
-      border-top: 2px solid #111827;
+      border-top: 2px solid #0f172a;
       margin-top: 8px;
       font-size: 17px;
       font-weight: bold;
-      color: #111827;
     }
-    .meta-info {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #374151;
-      line-height: 1.5;
-    }
+    .meta-info { margin-top: 8px; font-size: 13px; color: #334155; line-height: 1.5; }
+
     .actions {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 12px;
     }
     .actions button {
-      padding: 10px 6px;
+      padding: 10px 4px;
       border: none;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       cursor: pointer;
       color: #fff;
@@ -148,6 +186,86 @@
     .btn-wa { background: #25d366; color: #052e16 !important; }
     .btn-save { background: #0284c7; }
     .btn-print { background: #334155; }
+    .btn-clear { background: #dc2626; }
+
+    /* إدارة المنتجات */
+    .manage-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .btn-small {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-add {
+      width: 100%;
+      padding: 10px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* الآلة الحاسبة */
+    .calc-box {
+      max-width: 340px;
+      margin: 0 auto;
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    .calc-display {
+      width: 100%;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 24px;
+      text-align: left;
+      direction: ltr;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      direction: ltr;
+    }
+    .calc-grid button {
+      padding: 14px 0;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #334155;
+      color: #fff;
+    }
+    .calc-grid button.op { background: #f59e0b; color: #0f172a; }
+    .calc-grid button.eq { background: #16a34a; color: #fff; grid-column: span 2; }
+    .calc-grid button.clr { background: #dc2626; color: #fff; }
+
+    .change-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+    }
     .toast {
       margin-top: 8px;
       text-align: center;
@@ -170,72 +288,230 @@
       <div class="phone">هاتف: 0995388905</div>
     </div>
 
-    <div class="no-print">
-      <label for="itemsInput">المنتجات (كل منتج بسطر):</label>
-      <textarea id="itemsInput" placeholder="مثال:
-شاورما 15000
-2 بيض 2000
-1 × 3"></textarea>
-      <div class="hint">
-        اكتب الاسم والسعر (مثلاً: <strong>شاورما 15000</strong> أو <strong>2 بيض 2000</strong>)، أو اكتب كمية × سعر مثل <strong>1 × 3</strong>. الأسطر الفارغة أو غير المكتملة يتم تجاهلها تلقائياً بدون أصفار مزعجة.
-      </div>
-
-      <label for="addressInput">العنوان:</label>
-      <input type="text" id="addressInput" placeholder="مثال: السلاس" />
-
-      <label for="locationInput">الموقع (اختياري):</label>
-      <input type="text" id="locationInput" placeholder="مثال: 36.2309936, 33.4647677" />
-
-      <label for="deliveryInput">أجرة التوصيل (في الأسفل):</label>
-      <input type="number" id="deliveryInput" value="0" min="0" step="any" />
-
-      <button type="button" class="btn-primary" onclick="renderInvoice()">تحديث الفاتورة</button>
+    <!-- أزرار التنقل -->
+    <div class="tabs no-print">
+      <button type="button" class="tab-btn active" onclick="switchTab('orderTab', this)">الفاتورة</button>
+      <button type="button" class="tab-btn" onclick="switchTab('productsTab', this)">تعديل المنتجات</button>
+      <button type="button" class="tab-btn" onclick="switchTab('calcTab', this)">الآلة الحاسبة</button>
     </div>
 
-    <div class="invoice-box" id="invoiceArea">
-      <div class="inv-top">
-        <span>تكة</span>
-        <span>0995388905</span>
+    <!-- القسم 1: الفاتورة -->
+    <div id="orderTab" class="section active">
+      <div class="no-print">
+        <label>اختر من المنتجات المحفوظة (اضغط للإضافة):</label>
+        <div class="quick-grid" id="quickProductsGrid"></div>
+
+        <div id="selectedCartWrap" style="margin-top:10px;"></div>
+
+        <label for="freeTextInput">إضافة يدوية حرة (اختياري - كل منتج بسطر):</label>
+        <textarea id="freeTextInput" placeholder="مثال:
+1 × 3
+ساندوش شاورما 15000
+2 بيض 2000"></textarea>
+
+        <label for="addressInput">العنوان:</label>
+        <input type="text" id="addressInput" placeholder="مثال: السلاس" />
+
+        <label for="locationInput">الموقع (اختياري):</label>
+        <input type="text" id="locationInput" placeholder="مثال: 36.2309936, 33.4647677" />
+
+        <label for="deliveryInput">أجرة التوصيل (في الأسفل):</label>
+        <input type="number" id="deliveryInput" value="0" min="0" step="any" />
       </div>
-      <div id="itemsList"></div>
-      <div class="delivery-row">
-        <span>أجرة التوصيل</span>
-        <span id="deliveryDisplay">0</span>
+
+      <!-- معاينة الفاتورة -->
+      <div class="invoice-box" id="invoiceArea">
+        <div class="inv-top">
+          <span>تكة</span>
+          <span>0995388905</span>
+        </div>
+        <div id="invoiceItemsList"></div>
+        <div class="delivery-row">
+          <span>أجرة التوصيل</span>
+          <span id="deliveryDisplay">0</span>
+        </div>
+        <div class="total-row">
+          <span>المجموع</span>
+          <span id="totalDisplay">0</span>
+        </div>
+        <div class="meta-info" id="metaDisplay"></div>
       </div>
-      <div class="total-row">
-        <span>المجموع</span>
-        <span id="totalDisplay">0</span>
+
+      <div class="actions no-print">
+        <button type="button" class="btn-wa" onclick="copyForWhatsApp()">نسخ واتساب</button>
+        <button type="button" class="btn-save" onclick="downloadInvoiceText()">حفظ</button>
+        <button type="button" class="btn-print" onclick="window.print()">طباعة</button>
+        <button type="button" class="btn-clear" onclick="clearOrder()">تصفير</button>
       </div>
-      <div class="meta-info" id="metaDisplay"></div>
     </div>
 
-    <div class="actions no-print">
-      <button type="button" class="btn-wa" onclick="copyForWhatsApp()">نسخ للواتساب</button>
-      <button type="button" class="btn-save" onclick="downloadInvoiceText()">حفظ الفاتورة</button>
-      <button type="button" class="btn-print" onclick="window.print()">طباعة</button>
+    <!-- القسم 2: إدارة المنتجات -->
+    <div id="productsTab" class="section no-print">
+      <label>إضافة منتج جديد:</label>
+      <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
+        <input type="text" id="newProdName" placeholder="اسم المنتج" />
+        <input type="number" id="newProdPrice" placeholder="السعر" min="0" step="any" />
+      </div>
+      <button type="button" class="btn-add" onclick="addProduct()">+ إضافة للقائمة</button>
+
+      <label style="margin-top:16px;">المنتجات المحفوظة (عدّل الاسم أو السعر واضغط حفظ):</label>
+      <div id="manageProductsList"></div>
     </div>
+
+    <!-- القسم 3: الآلة الحاسبة -->
+    <div id="calcTab" class="section no-print">
+      <div class="calc-box">
+        <input type="text" id="calcScreen" class="calc-display" value="0" readonly />
+        <div class="calc-grid">
+          <button type="button" class="clr" onclick="calcClear()">C</button>
+          <button type="button" class="op" onclick="calcBack()">⌫</button>
+          <button type="button" class="op" onclick="calcAppend('/')">÷</button>
+          <button type="button" class="op" onclick="calcAppend('*')">×</button>
+
+          <button type="button" onclick="calcAppend('7')">7</button>
+          <button type="button" onclick="calcAppend('8')">8</button>
+          <button type="button" onclick="calcAppend('9')">9</button>
+          <button type="button" class="op" onclick="calcAppend('-')">-</button>
+
+          <button type="button" onclick="calcAppend('4')">4</button>
+          <button type="button" onclick="calcAppend('5')">5</button>
+          <button type="button" onclick="calcAppend('6')">6</button>
+          <button type="button" class="op" onclick="calcAppend('+')">+</button>
+
+          <button type="button" onclick="calcAppend('1')">1</button>
+          <button type="button" onclick="calcAppend('2')">2</button>
+          <button type="button" onclick="calcAppend('3')">3</button>
+          <button type="button" onclick="calcAppend('.')">.</button>
+
+          <button type="button" onclick="calcAppend('0')">0</button>
+          <button type="button" onclick="calcAppend('000')">000</button>
+          <button type="button" class="eq" onclick="calcEquals()">=</button>
+        </div>
+      </div>
+
+      <!-- حاسبة الباقي السريعة -->
+      <div class="change-box">
+        <label style="margin-top:0;">حساب الباقي للزبون (مربوط بمجموع الفاتورة):</label>
+        <div style="font-size:13px; margin-bottom:6px;">
+          مجموع الفاتورة الحالي: <strong id="calcInvoiceTotal">0</strong>
+        </div>
+        <input type="number" id="paidAmountInput" placeholder="المبلغ المدفوع من الزبون" oninput="updateChange()" />
+        <div style="margin-top:8px; font-size:15px; font-weight:bold;">
+          الباقي للزبون: <span id="changeResult" style="color:#16a34a;">0</span>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toastMsg"></div>
   </div>
 
   <script>
     const COMPANY_NAME = "تكة";
     const COMPANY_PHONE = "0995388905";
+    const STORAGE_KEY = "tikka_products_v1";
+
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "ساندوش شاورما", price: 15000 },
+      { id: 2, name: "وجبة عربي", price: 30000 },
+      { id: 3, name: "كولا", price: 5000 }
+    ];
+
+    let products = loadProducts();
+    let cart = {}; // { productId: qty }
+    let currentGrandTotal = 0;
+
+    function loadProducts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_PRODUCTS];
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      renderQuickProducts();
+      renderManageProducts();
+      renderInvoice();
+    }
 
     function cleanNum(val) {
       if (!Number.isFinite(val)) return 0;
       return Math.round(val * 100) / 100;
     }
 
-    // تحليل كل سطر بمرونة:
-    // يدعم: "شاورما 15000"، "2 بيض 2000"، "1 × 3"، "كولا 1*1000"
-    function parseLine(rawLine) {
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+      if (tabId === "calcTab") updateChange();
+    }
+
+    // عرض أزرار المنتجات السريعة
+    function renderQuickProducts() {
+      const grid = document.getElementById("quickProductsGrid");
+      grid.innerHTML = "";
+      if (products.length === 0) {
+        grid.innerHTML = `<div style="font-size:13px; color:#64748b;">لا توجد منتجات محفوظة. أضفها من تبويب (تعديل المنتجات).</div>`;
+        return;
+      }
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "prod-chip";
+        div.onclick = () => addToCart(p.id);
+        div.innerHTML = `<div class="p-name">${escapeHtml(p.name)}</div><div class="p-price">${p.price}</div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function addToCart(prodId) {
+      cart[prodId] = (cart[prodId] || 0) + 1;
+      renderCart();
+      renderInvoice();
+    }
+
+    function changeCartQty(prodId, delta) {
+      const next = (cart[prodId] || 0) + delta;
+      if (next <= 0) {
+        delete cart[prodId];
+      } else {
+        cart[prodId] = next;
+      }
+      renderCart();
+      renderInvoice();
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("selectedCartWrap");
+      wrap.innerHTML = "";
+      const entries = Object.entries(cart);
+      if (entries.length === 0) return;
+
+      entries.forEach(([idStr, qty]) => {
+        const prod = products.find(p => String(p.id) === String(idStr));
+        if (!prod) return;
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <div><strong>${escapeHtml(prod.name)}</strong> (${qty} × ${prod.price}) = <strong>${cleanNum(qty * prod.price)}</strong></div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn btn-plus" onclick="changeCartQty(${prod.id}, 1)">+</button>
+            <button type="button" class="qty-btn btn-minus" onclick="changeCartQty(${prod.id}, -1)">-</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    // تحليل الكتابة الحرة
+    function parseFreeLine(rawLine) {
       let line = rawLine.trim();
-      if (!line) return null;
+      if (!line || /^مثال\s*:?$/i.test(line)) return null;
 
-      // تجاهل سطر "مثال:" إذا تركه المستخدم كما هو
-      if (/^مثال\s*:?$/i.test(line)) return null;
-
-      // حالة صيغة ضرب صريحة مثل: "1 × 3" أو "2 * 5000" أو "شاورما 2 × 15000"
       const multMatch = line.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*$/i);
       if (multMatch) {
         const namePart = multMatch[1].trim() || "منتج";
@@ -243,115 +519,170 @@
         const unitPrice = parseFloat(multMatch[3]);
         if (qty > 0 && unitPrice >= 0) {
           return {
-            name: namePart,
-            qty: qty,
-            unitPrice: unitPrice,
-            lineTotal: cleanNum(qty * unitPrice)
+            label: `${namePart} (${qty} × ${unitPrice})`,
+            total: cleanNum(qty * unitPrice)
           };
         }
         return null;
       }
 
-      // استخراج الأرقام الموجودة في السطر
       const tokens = line.split(/\s+/);
       const nums = tokens.filter(t => /^\d+(?:\.\d+)?$/.test(t)).map(Number);
-
-      // إذا ما في أي رقم بالسطر، نتجاهله حتى لا يطلع "نا" أو 0
       if (nums.length === 0) return null;
 
-      let qty = 1;
-      let totalOrPrice = 0;
-
-      if (nums.length >= 2) {
-        // أول رقم غالباً الكمية وآخر رقم السعر
-        qty = nums[0] > 0 ? nums[0] : 1;
-        totalOrPrice = nums[nums.length - 1];
-      } else {
-        // رقم واحد فقط: نعتبره السعر والكمية 1
-        qty = 1;
-        totalOrPrice = nums[0];
-      }
-
       const name = tokens.filter(t => !/^\d+(?:\.\d+)?$/.test(t)).join(" ").trim() || "منتج";
-      const lineTotal = cleanNum(qty * (nums.length >= 2 ? totalOrPrice : totalOrPrice));
-      // ملاحظة: إذا كتب "2 بيض 2000" نعرض الكمية والسعر كما أدخلهما بوضوح
-      const finalLineTotal = nums.length >= 2 ? cleanNum(totalOrPrice) : cleanNum(qty * totalOrPrice);
-
-      return {
-        name,
-        qty,
-        finalLineTotal
-      };
+      if (nums.length >= 2) {
+        const qty = nums[0] > 0 ? nums[0] : 1;
+        const total = cleanNum(nums[nums.length - 1]);
+        return { label: qty > 1 ? `${name} (${qty})` : name, total };
+      } else {
+        return { label: name, total: cleanNum(nums[0]) };
+      }
     }
 
     function getInvoiceData() {
-      const rawLines = document.getElementById("itemsInput").value.split(/\r?\n/);
-      const parsedItems = [];
+      const items = [];
 
-      for (const l of rawLines) {
-        const item = parseLine(l);
-        if (item) parsedItems.push(item);
-      }
+      // 1. من السلة المختارة
+      Object.entries(cart).forEach(([idStr, qty]) => {
+        const prod = products.find(p => String(p.id) === String(idStr));
+        if (prod && qty > 0) {
+          items.push({
+            label: qty > 1 ? `${prod.name} (${qty} × ${prod.price})` : prod.name,
+            total: cleanNum(qty * prod.price)
+          });
+        }
+      });
 
-      const deliveryVal = parseFloat(document.getElementById("deliveryInput").value);
-      const delivery = Number.isFinite(deliveryVal) && deliveryVal > 0 ? cleanNum(deliveryVal) : 0;
+      // 2. من الكتابة الحرة
+      const freeLines = document.getElementById("freeTextInput").value.split(/\r?\n/);
+      freeLines.forEach(l => {
+        const parsed = parseFreeLine(l);
+        if (parsed) items.push(parsed);
+      });
 
-      const itemsSum = cleanNum(parsedItems.reduce((acc, it) => acc + it.finalLineTotal, 0));
+      const delivRaw = parseFloat(document.getElementById("deliveryInput").value);
+      const delivery = Number.isFinite(delivRaw) && delivRaw > 0 ? cleanNum(delivRaw) : 0;
+
+      const itemsSum = cleanNum(items.reduce((s, it) => s + it.total, 0));
       const grandTotal = cleanNum(itemsSum + delivery);
+      currentGrandTotal = grandTotal;
 
       const address = document.getElementById("addressInput").value.trim();
       const location = document.getElementById("locationInput").value.trim();
 
-      return { parsedItems, delivery, grandTotal, address, location };
+      return { items, delivery, grandTotal, address, location };
     }
 
     function renderInvoice() {
-      const { parsedItems, delivery, grandTotal, address, location } = getInvoiceData();
-      const listEl = document.getElementById("itemsList");
+      const { items, delivery, grandTotal, address, location } = getInvoiceData();
+      const listEl = document.getElementById("invoiceItemsList");
       listEl.innerHTML = "";
 
-      if (parsedItems.length === 0) {
+      if (items.length === 0) {
         listEl.innerHTML = `<div class="item-row"><span>لا توجد منتجات مضافة بعد</span><span>0</span></div>`;
       } else {
-        parsedItems.forEach(it => {
+        items.forEach(it => {
           const row = document.createElement("div");
           row.className = "item-row";
-          const labelText = it.qty > 1 ? `${it.name} (${it.qty})` : it.name;
-          row.innerHTML = `<span>${escapeHtml(labelText)}</span><strong>${it.finalLineTotal}</strong>`;
+          row.innerHTML = `<span>${escapeHtml(it.label)}</span><strong>${it.total}</strong>`;
           listEl.appendChild(row);
         });
       }
 
       document.getElementById("deliveryDisplay").textContent = delivery;
       document.getElementById("totalDisplay").textContent = grandTotal;
+      document.getElementById("calcInvoiceTotal").textContent = grandTotal;
 
       let metaHtml = "";
       if (address) metaHtml += `<div><strong>العنوان:</strong> ${escapeHtml(address)}</div>`;
       if (location) metaHtml += `<div><strong>الموقع:</strong> ${escapeHtml(location)}</div>`;
       document.getElementById("metaDisplay").innerHTML = metaHtml;
+      updateChange();
     }
 
-    function buildWhatsAppText() {
-      const { parsedItems, delivery, grandTotal, address, location } = getInvoiceData();
-      let lines = [];
-      lines.push(`*${COMPANY_NAME}*`);
-      lines.push(`هاتف: ${COMPANY_PHONE}`);
-      lines.push(`------------------`);
+    function clearOrder() {
+      cart = {};
+      document.getElementById("freeTextInput").value = "";
+      document.getElementById("addressInput").value = "";
+      document.getElementById("locationInput").value = "";
+      document.getElementById("deliveryInput").value = "0";
+      renderCart();
+      renderInvoice();
+      showToast("تم تصفير الفاتورة");
+    }
 
-      if (parsedItems.length > 0) {
-        parsedItems.forEach(it => {
-          const labelText = it.qty > 1 ? `${it.name} (${it.qty})` : it.name;
-          lines.push(`• ${labelText}: *${it.finalLineTotal}*`);
-        });
+    // إدارة المنتجات
+    function renderManageProducts() {
+      const box = document.getElementById("manageProductsList");
+      box.innerHTML = "";
+      products.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "manage-row";
+        row.innerHTML = `
+          <input type="text" id="editName_${idx}" value="${escapeHtml(p.name)}" />
+          <input type="number" id="editPrice_${idx}" value="${p.price}" min="0" step="any" />
+          <button type="button" class="btn-small" style="background:#0284c7;" onclick="updateProduct(${idx})">حفظ</button>
+          <button type="button" class="btn-small" style="background:#dc2626;" onclick="deleteProduct(${idx})">حذف</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addProduct() {
+      const nameEl = document.getElementById("newProdName");
+      const priceEl = document.getElementById("newProdPrice");
+      const name = nameEl.value.trim();
+      const price = parseFloat(priceEl.value);
+
+      if (!name || !Number.isFinite(price) || price < 0) {
+        showToast("اكتب اسم المنتج والسعر بشكل صحيح");
+        return;
       }
+      products.push({ id: Date.now(), name, price: cleanNum(price) });
+      nameEl.value = "";
+      priceEl.value = "";
+      saveProducts();
+      showToast("تمت إضافة المنتج");
+    }
 
+    function updateProduct(idx) {
+      const name = document.getElementById(`editName_${idx}`).value.trim();
+      const price = parseFloat(document.getElementById(`editPrice_${idx}`).value);
+      if (!name || !Number.isFinite(price) || price < 0) {
+        showToast("تأكد من الاسم والسعر");
+        return;
+      }
+      products[idx].name = name;
+      products[idx].price = cleanNum(price);
+      saveProducts();
+      renderCart();
+      showToast("تم حفظ التعديل");
+    }
+
+    function deleteProduct(idx) {
+      const removedId = products[idx].id;
+      delete cart[removedId];
+      products.splice(idx, 1);
+      saveProducts();
+      renderCart();
+      showToast("تم حذف المنتج");
+    }
+
+    // واتساب وحفظ
+    function buildWhatsAppText() {
+      const { items, delivery, grandTotal, address, location } = getInvoiceData();
+      let lines = [
+        `*${COMPANY_NAME}*`,
+        `هاتف: ${COMPANY_PHONE}`,
+        `------------------`
+      ];
+      items.forEach(it => lines.push(`• ${it.label}: *${it.total}*`));
       lines.push(`أجرة التوصيل: *${delivery}*`);
       lines.push(`------------------`);
       lines.push(`*المجموع: ${grandTotal}*`);
-
       if (address) lines.push(`العنوان: ${address}`);
       if (location) lines.push(`الموقع: ${location}`);
-
       return lines.join("\n");
     }
 
@@ -360,7 +691,7 @@
       const text = buildWhatsAppText();
       try {
         await navigator.clipboard.writeText(text);
-        showToast("تم نسخ الفاتورة للواتساب بنجاح");
+        showToast("تم نسخ الفاتورة للواتساب");
       } catch (e) {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -368,7 +699,7 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast("تم نسخ الفاتورة للواتساب بنجاح");
+        showToast("تم نسخ الفاتورة للواتساب");
       }
     }
 
@@ -385,25 +716,64 @@
       showToast("تم حفظ الفاتورة");
     }
 
+    // الآلة الحاسبة
+    let calcExpr = "";
+    function calcAppend(ch) {
+      calcExpr += ch;
+      document.getElementById("calcScreen").value = calcExpr;
+    }
+    function calcClear() {
+      calcExpr = "";
+      document.getElementById("calcScreen").value = "0";
+    }
+    function calcBack() {
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById("calcScreen").value = calcExpr || "0";
+    }
+    function calcEquals() {
+      try {
+        if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) return;
+        const res = Function('"use strict";return (' + calcExpr + ')')();
+        calcExpr = String(cleanNum(res));
+        document.getElementById("calcScreen").value = calcExpr;
+      } catch (e) {
+        document.getElementById("calcScreen").value = "خطأ";
+        calcExpr = "";
+      }
+    }
+
+    function updateChange() {
+      const paid = parseFloat(document.getElementById("paidAmountInput").value);
+      const resEl = document.getElementById("changeResult");
+      if (!Number.isFinite(paid)) {
+        resEl.textContent = "0";
+        return;
+      }
+      const diff = cleanNum(paid - currentGrandTotal);
+      resEl.textContent = diff >= 0 ? diff : `ناقص ${Math.abs(diff)}`;
+      resEl.style.color = diff >= 0 ? "#16a34a" : "#dc2626";
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toastMsg");
       el.textContent = msg;
-      setTimeout(() => { el.textContent = ""; }, 2500);
+      setTimeout(() => { el.textContent = ""; }, 2300);
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    // تحديث تلقائي أثناء الكتابة
-    ["itemsInput", "addressInput", "locationInput", "deliveryInput"].forEach(id => {
+    ["freeTextInput", "addressInput", "locationInput", "deliveryInput"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderInvoice);
     });
 
+    renderQuickProducts();
+    renderManageProducts();
     renderInvoice();
   </script>
 </body>
