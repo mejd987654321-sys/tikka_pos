@@ -1,1 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تكة - فاتورة طلب</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f4f5f7;
+      color: #1f2937;
+      padding: 14px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      color: #111827;
+    }
+    .header .phone {
+      font-size: 14px;
+      color: #374151;
+      font-weight: bold;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 10px 0 5px;
+      font-size: 14px;
+    }
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .hint {
+      background: #fef9c3;
+      border-right: 4px solid #eab308;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-top: 6px;
+      color: #3f3f46;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #15803d; }
 
+    .invoice-box {
+      margin-top: 18px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+    }
+    .inv-top {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 8px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .delivery-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 8px;
+      border-top: 2px solid #111827;
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #111827;
+    }
+    .meta-info {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .actions button {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-wa { background: #25d366; color: #052e16 !important; }
+    .btn-save { background: #0284c7; }
+    .btn-print { background: #334155; }
+    .toast {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 13px;
+      color: #15803d;
+      font-weight: bold;
+      min-height: 18px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>تكة</h1>
+      <div class="phone">هاتف: 0995388905</div>
+    </div>
+
+    <div class="no-print">
+      <label for="itemsInput">المنتجات (كل منتج بسطر):</label>
+      <textarea id="itemsInput" placeholder="مثال:
+شاورما 15000
+2 بيض 2000
+1 × 3"></textarea>
+      <div class="hint">
+        اكتب الاسم والسعر (مثلاً: <strong>شاورما 15000</strong> أو <strong>2 بيض 2000</strong>)، أو اكتب كمية × سعر مثل <strong>1 × 3</strong>. الأسطر الفارغة أو غير المكتملة يتم تجاهلها تلقائياً بدون أصفار مزعجة.
+      </div>
+
+      <label for="addressInput">العنوان:</label>
+      <input type="text" id="addressInput" placeholder="مثال: السلاس" />
+
+      <label for="locationInput">الموقع (اختياري):</label>
+      <input type="text" id="locationInput" placeholder="مثال: 36.2309936, 33.4647677" />
+
+      <label for="deliveryInput">أجرة التوصيل (في الأسفل):</label>
+      <input type="number" id="deliveryInput" value="0" min="0" step="any" />
+
+      <button type="button" class="btn-primary" onclick="renderInvoice()">تحديث الفاتورة</button>
+    </div>
+
+    <div class="invoice-box" id="invoiceArea">
+      <div class="inv-top">
+        <span>تكة</span>
+        <span>0995388905</span>
+      </div>
+      <div id="itemsList"></div>
+      <div class="delivery-row">
+        <span>أجرة التوصيل</span>
+        <span id="deliveryDisplay">0</span>
+      </div>
+      <div class="total-row">
+        <span>المجموع</span>
+        <span id="totalDisplay">0</span>
+      </div>
+      <div class="meta-info" id="metaDisplay"></div>
+    </div>
+
+    <div class="actions no-print">
+      <button type="button" class="btn-wa" onclick="copyForWhatsApp()">نسخ للواتساب</button>
+      <button type="button" class="btn-save" onclick="downloadInvoiceText()">حفظ الفاتورة</button>
+      <button type="button" class="btn-print" onclick="window.print()">طباعة</button>
+    </div>
+    <div class="toast" id="toastMsg"></div>
+  </div>
+
+  <script>
+    const COMPANY_NAME = "تكة";
+    const COMPANY_PHONE = "0995388905";
+
+    function cleanNum(val) {
+      if (!Number.isFinite(val)) return 0;
+      return Math.round(val * 100) / 100;
+    }
+
+    // تحليل كل سطر بمرونة:
+    // يدعم: "شاورما 15000"، "2 بيض 2000"، "1 × 3"، "كولا 1*1000"
+    function parseLine(rawLine) {
+      let line = rawLine.trim();
+      if (!line) return null;
+
+      // تجاهل سطر "مثال:" إذا تركه المستخدم كما هو
+      if (/^مثال\s*:?$/i.test(line)) return null;
+
+      // حالة صيغة ضرب صريحة مثل: "1 × 3" أو "2 * 5000" أو "شاورما 2 × 15000"
+      const multMatch = line.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*$/i);
+      if (multMatch) {
+        const namePart = multMatch[1].trim() || "منتج";
+        const qty = parseFloat(multMatch[2]);
+        const unitPrice = parseFloat(multMatch[3]);
+        if (qty > 0 && unitPrice >= 0) {
+          return {
+            name: namePart,
+            qty: qty,
+            unitPrice: unitPrice,
+            lineTotal: cleanNum(qty * unitPrice)
+          };
+        }
+        return null;
+      }
+
+      // استخراج الأرقام الموجودة في السطر
+      const tokens = line.split(/\s+/);
+      const nums = tokens.filter(t => /^\d+(?:\.\d+)?$/.test(t)).map(Number);
+
+      // إذا ما في أي رقم بالسطر، نتجاهله حتى لا يطلع "نا" أو 0
+      if (nums.length === 0) return null;
+
+      let qty = 1;
+      let totalOrPrice = 0;
+
+      if (nums.length >= 2) {
+        // أول رقم غالباً الكمية وآخر رقم السعر
+        qty = nums[0] > 0 ? nums[0] : 1;
+        totalOrPrice = nums[nums.length - 1];
+      } else {
+        // رقم واحد فقط: نعتبره السعر والكمية 1
+        qty = 1;
+        totalOrPrice = nums[0];
+      }
+
+      const name = tokens.filter(t => !/^\d+(?:\.\d+)?$/.test(t)).join(" ").trim() || "منتج";
+      const lineTotal = cleanNum(qty * (nums.length >= 2 ? totalOrPrice : totalOrPrice));
+      // ملاحظة: إذا كتب "2 بيض 2000" نعرض الكمية والسعر كما أدخلهما بوضوح
+      const finalLineTotal = nums.length >= 2 ? cleanNum(totalOrPrice) : cleanNum(qty * totalOrPrice);
+
+      return {
+        name,
+        qty,
+        finalLineTotal
+      };
+    }
+
+    function getInvoiceData() {
+      const rawLines = document.getElementById("itemsInput").value.split(/\r?\n/);
+      const parsedItems = [];
+
+      for (const l of rawLines) {
+        const item = parseLine(l);
+        if (item) parsedItems.push(item);
+      }
+
+      const deliveryVal = parseFloat(document.getElementById("deliveryInput").value);
+      const delivery = Number.isFinite(deliveryVal) && deliveryVal > 0 ? cleanNum(deliveryVal) : 0;
+
+      const itemsSum = cleanNum(parsedItems.reduce((acc, it) => acc + it.finalLineTotal, 0));
+      const grandTotal = cleanNum(itemsSum + delivery);
+
+      const address = document.getElementById("addressInput").value.trim();
+      const location = document.getElementById("locationInput").value.trim();
+
+      return { parsedItems, delivery, grandTotal, address, location };
+    }
+
+    function renderInvoice() {
+      const { parsedItems, delivery, grandTotal, address, location } = getInvoiceData();
+      const listEl = document.getElementById("itemsList");
+      listEl.innerHTML = "";
+
+      if (parsedItems.length === 0) {
+        listEl.innerHTML = `<div class="item-row"><span>لا توجد منتجات مضافة بعد</span><span>0</span></div>`;
+      } else {
+        parsedItems.forEach(it => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          const labelText = it.qty > 1 ? `${it.name} (${it.qty})` : it.name;
+          row.innerHTML = `<span>${escapeHtml(labelText)}</span><strong>${it.finalLineTotal}</strong>`;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("deliveryDisplay").textContent = delivery;
+      document.getElementById("totalDisplay").textContent = grandTotal;
+
+      let metaHtml = "";
+      if (address) metaHtml += `<div><strong>العنوان:</strong> ${escapeHtml(address)}</div>`;
+      if (location) metaHtml += `<div><strong>الموقع:</strong> ${escapeHtml(location)}</div>`;
+      document.getElementById("metaDisplay").innerHTML = metaHtml;
+    }
+
+    function buildWhatsAppText() {
+      const { parsedItems, delivery, grandTotal, address, location } = getInvoiceData();
+      let lines = [];
+      lines.push(`*${COMPANY_NAME}*`);
+      lines.push(`هاتف: ${COMPANY_PHONE}`);
+      lines.push(`------------------`);
+
+      if (parsedItems.length > 0) {
+        parsedItems.forEach(it => {
+          const labelText = it.qty > 1 ? `${it.name} (${it.qty})` : it.name;
+          lines.push(`• ${labelText}: *${it.finalLineTotal}*`);
+        });
+      }
+
+      lines.push(`أجرة التوصيل: *${delivery}*`);
+      lines.push(`------------------`);
+      lines.push(`*المجموع: ${grandTotal}*`);
+
+      if (address) lines.push(`العنوان: ${address}`);
+      if (location) lines.push(`الموقع: ${location}`);
+
+      return lines.join("\n");
+    }
+
+    async function copyForWhatsApp() {
+      renderInvoice();
+      const text = buildWhatsAppText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("تم نسخ الفاتورة للواتساب بنجاح");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("تم نسخ الفاتورة للواتساب بنجاح");
+      }
+    }
+
+    function downloadInvoiceText() {
+      renderInvoice();
+      const text = buildWhatsAppText().replace(/\*/g, "");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tikka-invoice.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم حفظ الفاتورة");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // تحديث تلقائي أثناء الكتابة
+    ["itemsInput", "addressInput", "locationInput", "deliveryInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderInvoice);
+    });
+
+    renderInvoice();
+  </script>
+</body>
+</html>
