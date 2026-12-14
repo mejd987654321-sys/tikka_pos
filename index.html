@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تكة - نظام الطلبات والفواتير</title>
+  <title>تكة - نظام الطلبات والفواتير والجرد</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
@@ -13,7 +13,7 @@
       padding: 12px;
     }
     .container {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 14px;
@@ -31,16 +31,16 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 14px;
     }
     .tab-btn {
-      padding: 10px 6px;
+      padding: 9px 4px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       cursor: pointer;
       color: #334155;
@@ -161,7 +161,7 @@
 
     .actions {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-top: 12px;
     }
@@ -208,6 +208,58 @@
       margin-top: 8px;
     }
 
+    /* الجرد اليومي */
+    .report-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .stat-row:last-child { border-bottom: none; font-size: 16px; font-weight: bold; color: #0f172a; }
+    .report-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .report-actions button {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .log-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    #reportPreviewWrap {
+      margin-top: 12px;
+      text-align: center;
+      display: none;
+    }
+    #reportPreviewWrap img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    /* الآلة الحاسبة */
     .calc-box {
       max-width: 340px;
       margin: 0 auto;
@@ -279,10 +331,12 @@
 
     <div class="tabs no-print">
       <button type="button" class="tab-btn active" onclick="switchTab('orderTab', this)">الفاتورة</button>
-      <button type="button" class="tab-btn" onclick="switchTab('productsTab', this)">تعديل المنتجات</button>
-      <button type="button" class="tab-btn" onclick="switchTab('calcTab', this)">الآلة الحاسبة</button>
+      <button type="button" class="tab-btn" onclick="switchTab('reportTab', this)">الجرد اليومي</button>
+      <button type="button" class="tab-btn" onclick="switchTab('productsTab', this)">المنتجات</button>
+      <button type="button" class="tab-btn" onclick="switchTab('calcTab', this)">الحاسبة</button>
     </div>
 
+    <!-- 1. الفاتورة -->
     <div id="orderTab" class="section active">
       <div class="no-print">
         <label>اختر من المنتجات المحفوظة (اضغط للإضافة):</label>
@@ -325,12 +379,53 @@
 
       <div class="actions no-print">
         <button type="button" class="btn-wa" onclick="copyForWhatsApp()">نسخ واتساب</button>
-        <button type="button" class="btn-save" onclick="downloadInvoiceText()">حفظ</button>
+        <button type="button" class="btn-save" onclick="recordAndSaveInvoice()">اعتماد وحفظ</button>
         <button type="button" class="btn-print" onclick="window.print()">طباعة</button>
         <button type="button" class="btn-clear" onclick="clearOrder()">تصفير</button>
       </div>
     </div>
 
+    <!-- 2. الجرد اليومي -->
+    <div id="reportTab" class="section no-print">
+      <div class="report-card">
+        <div style="font-weight:bold; margin-bottom:8px; color:#0f172a;">
+          ملخص جرد اليوم (<span id="reportDateLabel"></span>)
+        </div>
+        <div class="stat-row">
+          <span>عدد الفواتير المسجلة:</span>
+          <strong id="repCount">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>مجموع المنتجات:</span>
+          <strong id="repProductsTotal">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>مجموع أجور التوصيل:</span>
+          <strong id="repDeliveryTotal">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>المجموع الكلي لليوم:</span>
+          <span id="repGrandTotal">0</span>
+        </div>
+
+        <div class="report-actions">
+          <button type="button" style="background:#25d366; color:#052e16;" onclick="shareDailyReportImage()">مشاركة صورة للواتساب</button>
+          <button type="button" style="background:#0284c7;" onclick="downloadDailyReportImage()">تحميل صورة الجرد</button>
+          <button type="button" style="background:#16a34a;" onclick="addCurrentOrderToReport()">إضافة الفاتورة الحالية للجرد</button>
+          <button type="button" style="background:#dc2626;" onclick="resetDailyReport()">تصفير جرد اليوم</button>
+        </div>
+
+        <div id="reportPreviewWrap">
+          <div style="font-size:12.5px; color:#475569; margin-bottom:6px;">معاينة صورة إشعار الجرد (تقدر تضغط مطوّل لحفظها أو مشاركتها):</div>
+          <img id="reportPreviewImg" alt="صورة الجرد اليومي" />
+        </div>
+      </div>
+
+      <label>سجل فواتير اليوم:</label>
+      <div id="dailyLogsList"></div>
+    </div>
+
+    <!-- 3. المنتجات -->
     <div id="productsTab" class="section no-print">
       <label>إضافة منتج جديد:</label>
       <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
@@ -343,6 +438,7 @@
       <div id="manageProductsList"></div>
     </div>
 
+    <!-- 4. الآلة الحاسبة -->
     <div id="calcTab" class="section no-print">
       <div class="calc-box">
         <input type="text" id="calcScreen" class="calc-display" value="0" readonly />
@@ -391,7 +487,8 @@
   <script>
     const COMPANY_NAME = "تكة";
     const COMPANY_PHONE = "0995388905";
-    const STORAGE_KEY = "tikka_products_v2";
+    const PRODUCTS_KEY = "tikka_products_v2";
+    const DAILY_LOG_KEY = "tikka_daily_logs_v1";
 
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "فروج مشوي", price: 95 },
@@ -399,7 +496,14 @@
       { id: 3, name: "صيدلية", price: 35 }
     ];
 
-    // تحويل الأرقام العربية والهندية والفواصل العشرية إلى صيغة قياسية
+    function getTodayKey() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
     function normalizeDigits(str) {
       if (!str) return "";
       const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
@@ -421,13 +525,19 @@
       return Number.isFinite(n) ? n : NaN;
     }
 
+    function cleanNum(val) {
+      if (!Number.isFinite(val)) return 0;
+      return Math.round(val * 100) / 100;
+    }
+
     let products = loadProducts();
+    let dailyData = loadDailyData();
     let cart = {};
     let currentGrandTotal = 0;
 
     function loadProducts() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(PRODUCTS_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -437,15 +547,30 @@
     }
 
     function saveProducts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
       renderQuickProducts();
       renderManageProducts();
       renderInvoice();
     }
 
-    function cleanNum(val) {
-      if (!Number.isFinite(val)) return 0;
-      return Math.round(val * 100) / 100;
+    function loadDailyData() {
+      const today = getTodayKey();
+      try {
+        const raw = localStorage.getItem(DAILY_LOG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today && Array.isArray(parsed.orders)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return { date: today, orders: [] };
+    }
+
+    function saveDailyData() {
+      dailyData.date = getTodayKey();
+      localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyData));
+      renderDailyReport();
     }
 
     function switchTab(tabId, btn) {
@@ -454,13 +579,14 @@
       document.getElementById(tabId).classList.add("active");
       btn.classList.add("active");
       if (tabId === "calcTab") updateChange();
+      if (tabId === "reportTab") renderDailyReport();
     }
 
     function renderQuickProducts() {
       const grid = document.getElementById("quickProductsGrid");
       grid.innerHTML = "";
       if (products.length === 0) {
-        grid.innerHTML = `<div style="font-size:13px; color:#64748b;">لا توجد منتجات محفوظة. أضفها من تبويب (تعديل المنتجات).</div>`;
+        grid.innerHTML = `<div style="font-size:13px; color:#64748b;">لا توجد منتجات محفوظة. أضفها من تبويب (المنتجات).</div>`;
         return;
       }
       products.forEach(p => {
@@ -569,7 +695,7 @@
       const address = document.getElementById("addressInput").value.trim();
       const location = document.getElementById("locationInput").value.trim();
 
-      return { items, delivery, grandTotal, address, location };
+      return { items, itemsSum, delivery, grandTotal, address, location };
     }
 
     function renderInvoice() {
@@ -597,6 +723,210 @@
       if (location) metaHtml += `<div><strong>الموقع:</strong> ${escapeHtml(location)}</div>`;
       document.getElementById("metaDisplay").innerHTML = metaHtml;
       updateChange();
+    }
+
+    function addCurrentOrderToReport(silent = false) {
+      const { items, itemsSum, delivery, grandTotal, address } = getInvoiceData();
+      if (items.length === 0 && delivery === 0) {
+        if (!silent) showToast("لا يوجد مبلغ لتسجيله في الجرد");
+        return false;
+      }
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      dailyData.orders.push({
+        id: Date.now(),
+        time: timeStr,
+        itemsSum,
+        delivery,
+        grandTotal,
+        address: address || "بدون عنوان",
+        summary: items.map(i => `${i.label} (${i.total})`).join("، ")
+      });
+      saveDailyData();
+      if (!silent) showToast("تمت إضافة الفاتورة إلى جرد اليوم");
+      return true;
+    }
+
+    function recordAndSaveInvoice() {
+      addCurrentOrderToReport(true);
+      downloadInvoiceText();
+    }
+
+    function getReportSummary() {
+      dailyData = loadDailyData();
+      const count = dailyData.orders.length;
+      const productsSum = cleanNum(dailyData.orders.reduce((s, o) => s + (o.itemsSum || 0), 0));
+      const deliverySum = cleanNum(dailyData.orders.reduce((s, o) => s + (o.delivery || 0), 0));
+      const grandSum = cleanNum(dailyData.orders.reduce((s, o) => s + (o.grandTotal || 0), 0));
+      return { date: dailyData.date, orders: dailyData.orders, count, productsSum, deliverySum, grandSum };
+    }
+
+    function renderDailyReport() {
+      const rep = getReportSummary();
+      document.getElementById("reportDateLabel").textContent = rep.date;
+      document.getElementById("repCount").textContent = rep.count;
+      document.getElementById("repProductsTotal").textContent = rep.productsSum;
+      document.getElementById("repDeliveryTotal").textContent = rep.deliverySum;
+      document.getElementById("repGrandTotal").textContent = rep.grandSum;
+
+      const logsEl = document.getElementById("dailyLogsList");
+      logsEl.innerHTML = "";
+      if (rep.count === 0) {
+        logsEl.innerHTML = `<div style="font-size:13px; color:#64748b;">لا توجد فواتير مسجلة في جرد اليوم بعد.</div>`;
+        return;
+      }
+
+      rep.orders.slice().reverse().forEach((o, i) => {
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.innerHTML = `
+          <div><strong>طلب #${rep.count - i}</strong> (${o.time}) — المجموع: <strong>${o.grandTotal}</strong> (توصيل: ${o.delivery})</div>
+          <div style="color:#475569; margin-top:3px;">${escapeHtml(o.summary || "توصيل فقط")} — ${escapeHtml(o.address)}</div>
+        `;
+        logsEl.appendChild(div);
+      });
+    }
+
+    // توليد صورة PNG لإشعار الجرد اليومي
+    function generateDailyReportImageBlob() {
+      return new Promise((resolve) => {
+        const rep = getReportSummary();
+        const W = 720;
+        const maxRows = Math.min(rep.orders.length, 15);
+        const H = 520 + (maxRows > 0 ? 70 + maxRows * 46 : 40);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // خلفية بيضاء نظيفة
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // إطار خارجي
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(16, 16, W - 32, H - 32);
+
+        // ترويسة علوية داكنة
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(16, 16, W - 32, 110);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px Tahoma, Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(`جرد يومي — ${COMPANY_NAME}`, W - 44, 68);
+
+        ctx.font = "bold 20px Tahoma, Arial";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(`التاريخ: ${rep.date}   |   هاتف: ${COMPANY_PHONE}`, W - 44, 105);
+
+        // دالة رسم سطر إحصائي
+        function drawStatRow(y, label, value, highlight = false) {
+          ctx.fillStyle = highlight ? "#dcfce7" : "#f8fafc";
+          ctx.fillRect(40, y - 34, W - 80, 50);
+          ctx.strokeStyle = highlight ? "#16a34a" : "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(40, y - 34, W - 80, 50);
+
+          ctx.fillStyle = highlight ? "#14532d" : "#1e293b";
+          ctx.font = highlight ? "bold 26px Tahoma, Arial" : "bold 22px Tahoma, Arial";
+          ctx.textAlign = "right";
+          ctx.fillText(label, W - 60, y);
+
+          ctx.textAlign = "left";
+          ctx.fillText(String(value), 60, y);
+        }
+
+        drawStatRow(185, "عدد الفواتير المسجلة:", rep.count);
+        drawStatRow(250, "مجموع المنتجات:", rep.productsSum);
+        drawStatRow(315, "مجموع أجور التوصيل:", rep.deliverySum);
+        drawStatRow(390, "المجموع الكلي لليوم:", rep.grandSum, true);
+
+        // تفاصيل آخر الطلبات داخل الصورة
+        if (maxRows > 0) {
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 21px Tahoma, Arial";
+          ctx.textAlign = "right";
+          ctx.fillText("تفاصيل الطلبات المسجلة:", W - 44, 460);
+
+          const shownOrders = rep.orders.slice(-maxRows);
+          shownOrders.forEach((o, idx) => {
+            const rowY = 505 + idx * 46;
+            ctx.fillStyle = idx % 2 === 0 ? "#f8fafc" : "#ffffff";
+            ctx.fillRect(40, rowY - 30, W - 80, 40);
+
+            ctx.fillStyle = "#334155";
+            ctx.font = "18px Tahoma, Arial";
+            ctx.textAlign = "right";
+            const shortTxt = `#${rep.orders.length - shownOrders.length + idx + 1} (${o.time}) ${o.summary}`.slice(0, 42);
+            ctx.fillText(shortTxt, W - 52, rowY - 4);
+
+            ctx.font = "bold 19px Tahoma, Arial";
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "left";
+            ctx.fillText(`${o.grandTotal}`, 52, rowY - 4);
+          });
+        }
+
+        // تذييل الصورة
+        ctx.fillStyle = "#64748b";
+        ctx.font = "17px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(`تم الإصدار بواسطة نظام ${COMPANY_NAME}`, W / 2, H - 32);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const prevWrap = document.getElementById("reportPreviewWrap");
+        const prevImg = document.getElementById("reportPreviewImg");
+        prevImg.src = dataUrl;
+        prevWrap.style.display = "block";
+
+        canvas.toBlob((blob) => resolve({ blob, dataUrl }), "image/png");
+      });
+    }
+
+    async function downloadDailyReportImage() {
+      const { dataUrl } = await generateDailyReportImageBlob();
+      const rep = getReportSummary();
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `jard-tikka-${rep.date}.png`;
+      a.click();
+      showToast("تم حفظ صورة الجرد اليومي");
+    }
+
+    async function shareDailyReportImage() {
+      const { blob, dataUrl } = await generateDailyReportImageBlob();
+      const rep = getReportSummary();
+      const file = new File([blob], `jard-tikka-${rep.date}.png`, { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `جرد يومي — ${COMPANY_NAME}`,
+            text: `جرد يوم ${rep.date} - المجموع: ${rep.grandSum}`
+          });
+          showToast("تمت مشاركة صورة الجرد");
+          return;
+        } catch (e) {}
+      }
+
+      // إذا المتصفح ما بيدعم مشاركة الملفات مباشرة، نحمّل الصورة ونعرضها
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `jard-tikka-${rep.date}.png`;
+      a.click();
+      showToast("تم تحميل الصورة — ابعتها مباشرة على الواتساب");
+    }
+
+    function resetDailyReport() {
+      dailyData = { date: getTodayKey(), orders: [] };
+      document.getElementById("reportPreviewWrap").style.display = "none";
+      saveDailyData();
+      showToast("تم تصفير جرد اليوم");
     }
 
     function clearOrder() {
@@ -684,18 +1014,13 @@
 
     async function copyForWhatsApp() {
       renderInvoice();
+      addCurrentOrderToReport(true);
       const text = buildWhatsAppText();
       try {
         await navigator.clipboard.writeText(text);
-        showToast("تم نسخ الفاتورة للواتساب");
+        showToast("تم نسخ الفاتورة وإضافتها للجرد");
       } catch (e) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("تم نسخ الفاتورة للواتساب");
+        showToast("تمت الإضافة للجرد");
       }
     }
 
@@ -770,6 +1095,7 @@
 
     renderQuickProducts();
     renderManageProducts();
+    renderDailyReport();
     renderInvoice();
   </script>
 </body>
