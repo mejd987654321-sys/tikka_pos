@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
-  <title>تكة - نظام الطلبات والفواتير والجرد</title>
+  <title>تكة - نظام الطلبات والفواتير والجرد والإدارة</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
@@ -15,7 +15,7 @@
       padding: 12px;
     }
     .container {
-      max-width: 580px;
+      max-width: 600px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 14px;
@@ -47,16 +47,16 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       margin-bottom: 14px;
     }
     .tab-btn {
-      padding: 9px 4px;
+      padding: 9px 3px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
       color: #334155;
@@ -75,7 +75,7 @@
       margin: 10px 0 5px;
       font-size: 13.5px;
     }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
@@ -175,12 +175,12 @@
     }
     .meta-info { margin-top: 8px; font-size: 13px; color: #334155; line-height: 1.5; }
 
-    #invoicePreviewWrap {
+    #invoicePreviewWrap, #reportPreviewWrap, #staffPreviewWrap {
       margin-top: 12px;
       text-align: center;
       display: none;
     }
-    #invoicePreviewWrap img {
+    #invoicePreviewWrap img, #reportPreviewWrap img, #staffPreviewWrap img {
       max-width: 100%;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
@@ -274,16 +274,50 @@
       margin-bottom: 6px;
       font-size: 13px;
     }
-    #reportPreviewWrap {
-      margin-top: 12px;
-      text-align: center;
-      display: none;
-    }
-    #reportPreviewWrap img {
-      max-width: 100%;
-      border-radius: 10px;
+
+    .staff-card {
+      background: #f8fafc;
       border: 1px solid #cbd5e1;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .staff-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 15px;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .staff-edit-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .staff-calc-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+    .staff-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .staff-btns button {
+      padding: 9px 6px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #fff;
     }
 
     .calc-box {
@@ -358,7 +392,8 @@
 
     <div class="tabs no-print">
       <button type="button" class="tab-btn active" onclick="switchTab('orderTab', this)">الفاتورة</button>
-      <button type="button" class="tab-btn" onclick="switchTab('reportTab', this)">الجرد اليومي</button>
+      <button type="button" class="tab-btn" onclick="switchTab('reportTab', this)">الجرد</button>
+      <button type="button" class="tab-btn" onclick="switchTab('adminTab', this)">الإدارة</button>
       <button type="button" class="tab-btn" onclick="switchTab('productsTab', this)">المنتجات</button>
       <button type="button" class="tab-btn" onclick="switchTab('calcTab', this)">الحاسبة</button>
     </div>
@@ -457,7 +492,38 @@
       <div id="dailyLogsList"></div>
     </div>
 
-    <!-- 3. المنتجات -->
+    <!-- 3. الإدارة والنسب وجرد كل شخص -->
+    <div id="adminTab" class="section no-print">
+      <div class="report-card">
+        <label style="margin-top:0;">إضافة شخص وتحديد نسبته (%):</label>
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
+          <input type="text" id="newStaffName" placeholder="اسم الشخص" />
+          <input type="text" inputmode="decimal" id="newStaffRate" placeholder="النسبة % (مثال: 20)" />
+        </div>
+
+        <label for="staffBasisSelect">احتساب النسبة من:</label>
+        <select id="staffBasisSelect" onchange="renderStaffList()">
+          <option value="grand">المجموع الكلي لليوم (منتجات + توصيل)</option>
+          <option value="products">مجموع المنتجات فقط</option>
+          <option value="delivery">مجموع التوصيل فقط</option>
+        </select>
+
+        <label for="staffCustomAmountInput">مبلغ شغل مخصص آخر النهار (اختياري - إذا تركته فارغ يأخذ جرد اليوم تلقائياً):</label>
+        <input type="text" inputmode="decimal" id="staffCustomAmountInput" placeholder="اتركه فارغاً لحساب جرد اليوم تلقائياً" oninput="renderStaffList()" />
+
+        <button type="button" class="btn-add" onclick="addStaffMember()">+ إضافة الشخص وحفظ النسبة</button>
+      </div>
+
+      <label>قائمة الأشخاص وجرد نهاية اليوم لكل واحد:</label>
+      <div id="staffListWrap"></div>
+
+      <div id="staffPreviewWrap">
+        <div style="font-size:12.5px; color:#475569; margin-bottom:6px;">صورة جرد الشخص الجاهزة للإرسال:</div>
+        <img id="staffPreviewImg" alt="صورة جرد الشخص" />
+      </div>
+    </div>
+
+    <!-- 4. المنتجات -->
     <div id="productsTab" class="section no-print">
       <label>إضافة منتج جديد:</label>
       <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px;">
@@ -470,7 +536,7 @@
       <div id="manageProductsList"></div>
     </div>
 
-    <!-- 4. الآلة الحاسبة -->
+    <!-- 5. الآلة الحاسبة -->
     <div id="calcTab" class="section no-print">
       <div class="calc-box">
         <input type="text" id="calcScreen" class="calc-display" value="0" readonly />
@@ -521,6 +587,7 @@
     const COMPANY_PHONE = "0995388905";
     const PRODUCTS_KEY = "tikka_products_v2";
     const DAILY_LOG_KEY = "tikka_daily_logs_v1";
+    const STAFF_KEY = "tikka_staff_rates_v1";
 
     const DEFAULT_PRODUCTS = [
       { id: 1, name: "فروج مشوي", price: 95 },
@@ -583,6 +650,7 @@
 
     let products = loadProducts();
     let dailyData = loadDailyData();
+    let staffList = loadStaffList();
     let cart = {};
     let currentGrandTotal = 0;
 
@@ -622,6 +690,23 @@
       dailyData.date = getTodayKey();
       localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyData));
       renderDailyReport();
+      renderStaffList();
+    }
+
+    function loadStaffList() {
+      try {
+        const raw = localStorage.getItem(STAFF_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveStaffList() {
+      localStorage.setItem(STAFF_KEY, JSON.stringify(staffList));
+      renderStaffList();
     }
 
     function switchTab(tabId, btn) {
@@ -631,6 +716,7 @@
       btn.classList.add("active");
       if (tabId === "calcTab") updateChange();
       if (tabId === "reportTab") renderDailyReport();
+      if (tabId === "adminTab") renderStaffList();
     }
 
     function renderQuickProducts() {
@@ -885,7 +971,6 @@
       });
     }
 
-    // إرسال الفاتورة كصورة فقط بدون أي نص أو كتابة مرافقة
     async function shareInvoiceImageWhatsApp() {
       renderInvoice();
       addCurrentOrderToReport(true);
@@ -1105,6 +1190,195 @@
       showToast("تم تصفير جرد اليوم");
     }
 
+    // إدارة الأشخاص والنسب وفاتورة الجرد الفردية
+    function getStaffBaseAmount() {
+      const customVal = parseNum(document.getElementById("staffCustomAmountInput").value);
+      if (Number.isFinite(customVal) && customVal >= 0) {
+        return { amount: cleanNum(customVal), label: "مبلغ مخصص" };
+      }
+      const rep = getReportSummary();
+      const basis = document.getElementById("staffBasisSelect").value;
+      if (basis === "products") return { amount: rep.productsSum, label: "مجموع المنتجات" };
+      if (basis === "delivery") return { amount: rep.deliverySum, label: "مجموع التوصيل" };
+      return { amount: rep.grandSum, label: "المجموع الكلي لليوم" };
+    }
+
+    function calculateMemberShare(rate) {
+      const base = getStaffBaseAmount();
+      const share = cleanNum((base.amount * rate) / 100);
+      return { baseAmount: base.amount, baseLabel: base.label, share };
+    }
+
+    function addStaffMember() {
+      const nameEl = document.getElementById("newStaffName");
+      const rateEl = document.getElementById("newStaffRate");
+      const name = nameEl.value.trim();
+      const rate = parseNum(rateEl.value);
+
+      if (!name || !Number.isFinite(rate) || rate < 0 || rate > 100) {
+        showToast("اكتب الاسم ونسبة صحيحة (من 0 إلى 100)");
+        return;
+      }
+
+      staffList.push({ id: Date.now(), name, rate: cleanNum(rate) });
+      nameEl.value = "";
+      rateEl.value = "";
+      saveStaffList();
+      showToast("تمت إضافة الشخص وتحديد نسبته");
+    }
+
+    function updateStaffMember(idx) {
+      const name = document.getElementById(`staffName_${idx}`).value.trim();
+      const rate = parseNum(document.getElementById(`staffRate_${idx}`).value);
+      if (!name || !Number.isFinite(rate) || rate < 0 || rate > 100) {
+        showToast("تأكد من الاسم والنسبة");
+        return;
+      }
+      staffList[idx].name = name;
+      staffList[idx].rate = cleanNum(rate);
+      saveStaffList();
+      showToast("تم حفظ تعديل النسبة");
+    }
+
+    function deleteStaffMember(idx) {
+      staffList.splice(idx, 1);
+      saveStaffList();
+      showToast("تم حذف الشخص");
+    }
+
+    function renderStaffList() {
+      const wrap = document.getElementById("staffListWrap");
+      wrap.innerHTML = "";
+
+      if (staffList.length === 0) {
+        wrap.innerHTML = `<div style="font-size:13px; color:#64748b;">لم تتم إضافة أشخاص بعد. أضف شخصاً وحدد نسبته بالأعلى.</div>`;
+        return;
+      }
+
+      staffList.forEach((m, idx) => {
+        const calc = calculateMemberShare(m.rate);
+        const card = document.createElement("div");
+        card.className = "staff-card";
+        card.innerHTML = `
+          <div class="staff-top">
+            <span>${escapeHtml(m.name)}</span>
+            <span style="color:#0284c7;">النسبة: ${m.rate}%</span>
+          </div>
+          <div class="staff-edit-row">
+            <input type="text" id="staffName_${idx}" value="${escapeHtml(m.name)}" />
+            <input type="text" inputmode="decimal" id="staffRate_${idx}" value="${m.rate}" />
+            <button type="button" class="btn-small" style="background:#0284c7;" onclick="updateStaffMember(${idx})">حفظ</button>
+            <button type="button" class="btn-small" style="background:#dc2626;" onclick="deleteStaffMember(${idx})">حذف</button>
+          </div>
+          <div class="staff-calc-box">
+            <div>أساس الحساب (${calc.baseLabel}): <strong>${calc.baseAmount}</strong></div>
+            <div style="margin-top:4px; font-size:15px; color:#15803d;"><strong>الحصة المستحقة اليوم: ${calc.share}</strong></div>
+          </div>
+          <div class="staff-btns">
+            <button type="button" style="background:#25d366; color:#052e16;" onclick="shareStaffInvoiceImage(${idx})">إرسال صورة جرده</button>
+            <button type="button" style="background:#334155;" onclick="downloadStaffInvoiceImage(${idx})">حفظ صورة جرده</button>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function generateStaffInvoiceImageBlob(idx) {
+      return new Promise((resolve) => {
+        const member = staffList[idx];
+        const calc = calculateMemberShare(member.rate);
+        const rep = getReportSummary();
+        const W = 720;
+        const H = 560;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(16, 16, W - 32, H - 32);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(16, 16, W - 32, 112);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 32px Tahoma, Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(`فاتورة جرد — ${COMPANY_NAME}`, W - 44, 68);
+
+        ctx.font = "bold 19px Tahoma, Arial";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(`التاريخ: ${rep.date}   |   هاتف: ${COMPANY_PHONE}`, W - 44, 105);
+
+        function rowBox(y, title, val, green = false) {
+          ctx.fillStyle = green ? "#dcfce7" : "#f8fafc";
+          ctx.fillRect(40, y - 34, W - 80, 52);
+          ctx.strokeStyle = green ? "#16a34a" : "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(40, y - 34, W - 80, 52);
+
+          ctx.fillStyle = green ? "#14532d" : "#1e293b";
+          ctx.font = green ? "bold 25px Tahoma, Arial" : "bold 21px Tahoma, Arial";
+          ctx.textAlign = "right";
+          ctx.fillText(title, W - 60, y);
+
+          ctx.textAlign = "left";
+          ctx.fillText(String(val), 60, y);
+        }
+
+        rowBox(190, "الاسم:", member.name);
+        rowBox(256, "النسبة المحددة:", `${member.rate}%`);
+        rowBox(322, `إجمالي الشغل (${calc.baseLabel}):`, calc.baseAmount);
+        rowBox(396, "المستحق / الحصة اليومية:", calc.share, true);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "17px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(`كشف جرد نظامي — ${COMPANY_NAME}`, W / 2, H - 34);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const prevWrap = document.getElementById("staffPreviewWrap");
+        const prevImg = document.getElementById("staffPreviewImg");
+        prevImg.src = dataUrl;
+        prevWrap.style.display = "block";
+
+        canvas.toBlob((blob) => resolve({ blob, dataUrl, member }), "image/png");
+      });
+    }
+
+    async function shareStaffInvoiceImage(idx) {
+      const { blob, dataUrl, member } = await generateStaffInvoiceImageBlob(idx);
+      const file = new File([blob], `jard-${member.name}-${getTodayKey()}.png`, { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          showToast(`تم إرسال صورة جرد ${member.name}`);
+          return;
+        } catch (e) {}
+      }
+
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `jard-${member.name}-${getTodayKey()}.png`;
+      a.click();
+      showToast("تم حفظ الصورة — ابعتها مباشرة كصورة");
+    }
+
+    async function downloadStaffInvoiceImage(idx) {
+      const { dataUrl, member } = await generateStaffInvoiceImageBlob(idx);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `jard-${member.name}-${getTodayKey()}.png`;
+      a.click();
+      showToast(`تم حفظ صورة جرد ${member.name}`);
+    }
+
     function clearOrder() {
       cart = {};
       document.getElementById("freeTextInput").value = "";
@@ -1233,6 +1507,7 @@
     renderQuickProducts();
     renderManageProducts();
     renderDailyReport();
+    renderStaffList();
     renderInvoice();
   </script>
 </body>
